@@ -1,0 +1,27 @@
+# TriRadio-S3 · 16MB Flash · app0 4MB + spiffs/LittleFS 12MB · 无 OTA
+# ---------------------------------------------------------------------------
+# 用途：README §8.25 方案 B。仅当想保留 8bpp(256级)字库、或以后继续加功能
+#       导致 3MB app0 不够时才需要。交付版已用 4bpp 字库，默认不需要本文件。
+#
+# 用法（二选一）：
+#   1) 复制到 sketch 根目录（与 TriRadio-S3.ino 同级），改名为 partitions.csv。
+#      arduino-esp32 会优先使用 sketch 目录里的 partitions.csv。
+#      编译输出里的 "Maximum is ..." 必须变成 4194304，否则说明没生效。
+#   2) 放到 Arduino15/packages/esp32/hardware/esp32/<版本>/tools/partitions/，
+#      再在 boards.txt 里照现有分区条目加一项：
+#        xxx.menu.PartitionScheme.app4m=4MB APP (No OTA/12MB SPIFFS)
+#        xxx.menu.PartitionScheme.app4m.build.partitions=partitions_4mb_app
+#        xxx.menu.PartitionScheme.app4m.upload.maximum_size=4194304
+#      重启 Arduino IDE，在 工具 → Partition Scheme 里选新项。
+#
+# ⚠️ 改分区表会清空 NVS 与文件系统：电台列表、WiFi 密码、音量/亮度设置
+#    全部丢失。操作前先在 WEB 后台「导出 CSV」备份，并记下 WiFi 密码，
+#    烧录后重新配网 + 重新导入。
+#
+# 偏移核对：0x10000 + 0x400000 = 0x410000；0x410000 + 0xBF0000 = 0x1000000 (16MB)
+# app0 0x400000 = 4194304 B = 4 MB
+# Name,   Type, SubType, Offset,   Size,     Flags
+nvs,      data, nvs,     0x9000,   0x5000,
+otadata,  data, ota,     0xe000,   0x2000,
+app0,     app,  ota_0,   0x10000,  0x400000,
+spiffs,   data, spiffs,  0x410000, 0xBF0000,
